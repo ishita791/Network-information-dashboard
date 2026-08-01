@@ -1,0 +1,6 @@
+{
+  "name": "My Network Information Dashboard",
+  "description": "A production-ready, futuristic network information dashboard displaying IP, location, ISP, browser, OS, screen, connection, timezone, and online status in real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

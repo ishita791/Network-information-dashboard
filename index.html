@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Network Information Dashboard</title>
+  <meta name="description" content="View your real-time network information instantly with a modern, futuristic SaaS dashboard.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Main Script -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Animated Background Canvas & Grid -->
+  <div class="bg-container" aria-hidden="true">
+    <div class="bg-glow orb-1"></div>
+    <div class="bg-glow orb-2"></div>
+    <div class="bg-glow orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-container">
+          <div class="brand-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="app-title">🌐 My Network Information Dashboard</h1>
+            <p class="app-subtitle">View your real-time network information instantly with a beautiful interactive dashboard.</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Latency Gauge -->
+          <div class="latency-badge" id="latency-container" title="Connection Latency to Edge API">
+            <span class="latency-icon">⚡</span>
+            <span id="latency-value">-- ms</span>
+          </div>
+
+          <!-- Top Status Badge -->
+          <div class="status-badge online" id="header-status-badge">
+            <span class="pulse-dot"></span>
+            <span id="header-status-text">Online</span>
+          </div>
+
+          <!-- Export JSON Button -->
+          <button class="btn btn-secondary ripple-btn" id="export-btn" title="Export Network Specs as JSON">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Summary Bar -->
+      <div class="metrics-bar">
+        <div class="metric-chip">
+          <span class="chip-label">IP Address</span>
+          <span class="chip-value" id="quick-ip">Detecting...</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-chip">
+          <span class="chip-label">Location</span>
+          <span class="chip-value" id="quick-location">Detecting...</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-chip">
+          <span class="chip-label">ISP Network</span>
+          <span class="chip-value" id="quick-isp">Detecting...</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-chip">
+          <span class="chip-label">System Specs</span>
+          <span class="chip-value" id="quick-system">Detecting...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Error Banner (Hidden by default) -->
+    <div class="error-banner hidden" id="error-banner" role="alert">
+      <div class="error-content">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="error-message">Unable to fetch network information. Please check your internet connection.</span>
+      </div>
+      <button class="btn btn-sm btn-primary ripple-btn" id="retry-btn">
+        <span>Retry</span>
+      </button>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid" id="dashboard-grid">
+      
+      <!-- CARD 1: Public IP -->
+      <section class="glass-card card-ip" id="card-ip" aria-labelledby="heading-ip">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon cyan-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-ip">Public IP</h2>
+          </div>
+          <span class="badge badge-cyan">IPv4</span>
+        </div>
+
+        <div class="card-body">
+          <div class="skeleton skeleton-title" id="skel-ip"></div>
+          <div class="ip-display-box hidden" id="ip-display-container">
+            <span class="ip-address font-mono" id="val-ip">0.0.0.0</span>
+          </div>
+
+          <div class="ip-meta">
+            <span class="meta-label">IP Type:</span>
+            <span class="meta-val" id="val-ip-type">Public Unicast</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn btn-primary ripple-btn" id="copy-ip-btn" aria-label="Copy Public IP Address">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy IP</span>
+          </button>
+          
+          <button class="btn btn-secondary ripple-btn" id="refresh-btn" aria-label="Refresh Dashboard Data">
+            <svg class="refresh-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CARD 2: Location -->
+      <section class="glass-card" id="card-location" aria-labelledby="heading-location">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon blue-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-location">Location</h2>
+          </div>
+          <span class="country-flag" id="val-flag" aria-hidden="true">🌐</span>
+        </div>
+
+        <div class="card-body">
+          <div class="skeleton-group" id="skel-location">
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text"></div>
+          </div>
+
+          <div class="data-list hidden" id="list-location">
+            <div class="data-row">
+              <span class="data-label">Country</span>
+              <span class="data-val" id="val-country">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">State / Region</span>
+              <span class="data-val" id="val-state">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">City</span>
+              <span class="data-val" id="val-city">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Postal Code</span>
+              <span class="data-val font-mono" id="val-postal">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Latitude</span>
+              <span class="data-val font-mono" id="val-lat">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Longitude</span>
+              <span class="data-val font-mono" id="val-lon">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer-link" id="map-link-container">
+          <a href="#" target="_blank" rel="noopener noreferrer" id="map-link" class="map-btn">
+            <span>View on Map ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- CARD 3: ISP -->
+      <section class="glass-card" id="card-isp" aria-labelledby="heading-isp">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon purple-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-isp">ISP</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="skeleton-group" id="skel-isp">
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text"></div>
+            <div class="skeleton skeleton-text"></div>
+          </div>
+
+          <div class="data-list hidden" id="list-isp">
+            <div class="data-row">
+              <span class="data-label">ISP Name</span>
+              <span class="data-val highlight-val" id="val-isp-name">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Organization</span>
+              <span class="data-val" id="val-org">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">ASN</span>
+              <span class="data-val font-mono" id="val-asn">--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 4: Browser -->
+      <section class="glass-card" id="card-browser" aria-labelledby="heading-browser">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon emerald-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="4"></circle>
+                <line x1="21.17" y1="8" x2="12" y2="8"></line>
+                <line x1="3.95" y1="6.06" x2="8.54" y2="14"></line>
+                <line x1="10.88" y1="21.94" x2="15.46" y2="14"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-browser">Browser</h2>
+          </div>
+          <span class="badge badge-emerald" id="val-browser-tag">Detected</span>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-browser">
+            <div class="data-row">
+              <span class="data-label">Browser Name</span>
+              <span class="data-val highlight-val" id="val-browser-name">Chrome</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Version</span>
+              <span class="data-val font-mono" id="val-browser-version">120.0</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Engine</span>
+              <span class="data-val" id="val-browser-engine">Blink</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 5: Operating System -->
+      <section class="glass-card" id="card-os" aria-labelledby="heading-os">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon cyan-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-os">Operating System</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-os">
+            <div class="data-row">
+              <span class="data-label">OS Name</span>
+              <span class="data-val highlight-val" id="val-os-name">Windows 11</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Architecture</span>
+              <span class="data-val font-mono" id="val-os-arch">64-bit</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 6: Device Information -->
+      <section class="glass-card" id="card-device" aria-labelledby="heading-device">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon blue-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-device">Device Information</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-device">
+            <div class="data-row">
+              <span class="data-label">Device Type</span>
+              <span class="data-val highlight-val" id="val-device-type">Desktop</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Touch Screen</span>
+              <span class="data-val" id="val-touch-support">Not Supported</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">CPU Cores</span>
+              <span class="data-val font-mono" id="val-cpu-cores">8 Cores</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">RAM Estimate</span>
+              <span class="data-val font-mono" id="val-ram-est">~8 GB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 7: Screen -->
+      <section class="glass-card" id="card-screen" aria-labelledby="heading-screen">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon purple-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-screen">Screen</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-screen">
+            <div class="data-row">
+              <span class="data-label">Resolution</span>
+              <span class="data-val font-mono highlight-val" id="val-screen-res">1920 × 1080</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Viewport</span>
+              <span class="data-val font-mono" id="val-viewport-res">1920 × 940</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Pixel Ratio</span>
+              <span class="data-val font-mono" id="val-pixel-ratio">1.0x</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Color Depth</span>
+              <span class="data-val font-mono" id="val-color-depth">24-bit</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 8: Time Zone -->
+      <section class="glass-card" id="card-timezone" aria-labelledby="heading-timezone">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon emerald-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-timezone">Time Zone</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="live-clock-box">
+            <span class="clock-label">CURRENT LOCAL TIME</span>
+            <span class="clock-display font-mono" id="val-current-time">00:00:00 AM</span>
+            <span class="clock-date" id="val-current-date">Loading...</span>
+          </div>
+
+          <div class="data-list">
+            <div class="data-row">
+              <span class="data-label">Time Zone</span>
+              <span class="data-val" id="val-timezone">--</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">UTC Offset</span>
+              <span class="data-val font-mono" id="val-utc-offset">--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 9: Connection -->
+      <section class="glass-card" id="card-connection" aria-labelledby="heading-connection">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon cyan-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-connection">Connection</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-connection">
+            <div class="data-row">
+              <span class="data-label">Connection Type</span>
+              <span class="data-val highlight-val" id="val-conn-type">Wi-Fi / Ethernet</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Effective Type</span>
+              <span class="data-val font-mono" id="val-conn-effective">4g</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Downlink Speed</span>
+              <span class="data-val font-mono" id="val-conn-downlink">-- Mbps</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Round Trip (RTT)</span>
+              <span class="data-val font-mono" id="val-conn-rtt">-- ms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 10: Online Status -->
+      <section class="glass-card" id="card-online-status" aria-labelledby="heading-online-status">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon blue-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-online-status">Online Status</h2>
+          </div>
+        </div>
+
+        <div class="card-body centered-body">
+          <div class="online-indicator-huge online" id="status-huge-box">
+            <div class="status-ring"></div>
+            <span class="huge-status-dot"></span>
+            <span class="huge-status-text" id="val-online-text">🟢 Online</span>
+          </div>
+          <p class="status-desc" id="val-online-desc">Connected to internet network and reachable.</p>
+        </div>
+      </section>
+
+      <!-- CARD 11: Browser Language -->
+      <section class="glass-card" id="card-language" aria-labelledby="heading-language">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon purple-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 8l6 6"></path>
+                <path d="M4 14e1 0 0 1 0-2"></path>
+                <path d="M2 5h12"></path>
+                <path d="M7 2h1"></path>
+                <path d="M22 22l-5-10-5 10"></path>
+                <path d="M14 18h6"></path>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-language">Browser Language</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-language">
+            <div class="data-row">
+              <span class="data-label">Primary Language</span>
+              <span class="data-val highlight-val" id="val-primary-lang">English (United States)</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Language Code</span>
+              <span class="data-val font-mono" id="val-lang-code">en-US</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">All Preferences</span>
+              <span class="data-val font-mono" id="val-all-langs">en-US, en</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 12: Platform -->
+      <section class="glass-card" id="card-platform" aria-labelledby="heading-platform">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon emerald-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line>
+                <line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line>
+                <line x1="15" y1="20" x2="15" y2="23"></line>
+                <line x1="20" y1="9" x2="23" y2="9"></line>
+                <line x1="20" y1="15" x2="23" y2="15"></line>
+                <line x1="1" y1="9" x2="4" y2="9"></line>
+                <line x1="1" y1="15" x2="4" y2="15"></line>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-platform">Platform</h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="data-list" id="list-platform">
+            <div class="data-row">
+              <span class="data-label">Platform String</span>
+              <span class="data-val font-mono highlight-val" id="val-platform-str">Win32</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Cookies Enabled</span>
+              <span class="data-val" id="val-cookies-status">Yes</span>
+            </div>
+            <div class="data-row">
+              <span class="data-label">Do Not Track</span>
+              <span class="data-val" id="val-dnt-status">Unspecified</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 13: User Agent -->
+      <section class="glass-card card-full-width" id="card-useragent" aria-labelledby="heading-useragent">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon cyan-glow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <h2 class="card-title" id="heading-useragent">User Agent</h2>
+          </div>
+
+          <button class="btn btn-sm btn-secondary ripple-btn" id="copy-ua-btn" aria-label="Copy User Agent String">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy User Agent</span>
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="ua-box font-mono" id="ua-container">
+            <span id="val-user-agent-short">Detecting user agent...</span>
+            <span class="ua-full hidden" id="val-user-agent-full"></span>
+          </div>
+        </div>
+
+        <div class="card-actions ua-actions">
+          <button class="btn btn-link" id="toggle-ua-btn" aria-expanded="false">
+            <span id="toggle-ua-text">Show More ▼</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="app-footer">
+      <div class="footer-divider"></div>
+      <p class="footer-text">© 2026 Developed by Ipsita Dash</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
